@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>전기세 산정</title>
+<style>
+:root{
+ --bg:#eef2f7;--card:#fff;--line:#e4eaf2;--text:#111827;--muted:#667085;
+ --blue:#2f67e8;--dark:#101a31;--purple:#8b5cf6;--cyan:#14b8cf;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Segoe UI",sans-serif}
+body{padding:18px}
+.wrap{max-width:1280px;margin:auto}
+.hero{background:linear-gradient(135deg,#10182d,#1c2e4f);color:#fff;border-radius:30px;
+padding:26px 28px 30px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+.badge{display:inline-block;background:rgba(255,255,255,.09);border-radius:999px;padding:9px 13px;
+font-size:15px;font-weight:800;color:#e2e8f0}
+.hero h1{font-size:50px;letter-spacing:-2px;margin:14px 0 8px;line-height:1;font-weight:950}
+.hero p{font-size:19px;color:#d7deea;margin:0;line-height:1.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;
+box-shadow:0 8px 24px rgba(148,163,184,.08)}
+.title{font-size:25px;font-weight:950;margin:0 0 18px;letter-spacing:-.7px}
+.label{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:850;
+color:#4b5563;margin:14px 0 8px}
+.label small{font-size:14px;color:#9aa4b2}
+.input{width:100%;height:66px;border:1px solid #d9e0ea;border-radius:18px;padding:0 17px;
+font-size:23px;color:#111827;outline:none;background:#fff}
+.input:focus{border-color:#9cb5ff;box-shadow:0 0 0 4px rgba(47,103,232,.12)}
+.hr{height:1px;background:var(--line);margin:22px 0}
+.fixedBox{display:flex;justify-content:space-between;align-items:center;background:#f7f9fc;
+border:1px solid #edf1f6;border-radius:18px;padding:17px 18px}
+.fixedBox .left{font-size:18px;color:#475467;font-weight:850}
+.fixedBox .right{font-size:22px;color:#111827;font-weight:950}
+.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+.mini{background:#f7f9fc;border:1px solid #edf1f6;border-radius:18px;padding:14px 14px 16px}
+.mini .k{font-size:15px;color:#667085;font-weight:750;margin-bottom:6px}
+.mini .v{font-size:21px;font-weight:950}
+.meterTitle{font-size:19px;font-weight:900;color:#344054;margin:15px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:14px;color:#98a2b3;margin-top:5px}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{height:58px;border:0;border-radius:17px;padding:0 22px;font-size:19px;font-weight:950}
+.primary{background:var(--blue);color:#fff;min-width:230px;box-shadow:0 8px 18px rgba(47,103,232,.2)}
+.soft{background:#eef2ff;color:#4653c7}
+.gray{background:#edf1f6;color:#344054}
+.resultCards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.result{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:24px;
+padding:18px;background:#fff}
+.result:after{content:"";position:absolute;right:-12px;top:-12px;width:105px;height:82px;border-radius:28px;opacity:.15}
+.result.p:after{background:var(--purple)} .result.c:after{background:var(--cyan)}
+.result .name{font-size:21px;font-weight:950}
+.result .money{font-size:52px;font-weight:1000;letter-spacing:-2px;line-height:1;margin-top:12px}
+.result.p .money{color:var(--purple)} .result.c .money{color:var(--cyan)}
+.result .money small{font-size:33px;display:block;margin-top:6px}
+.result .ratio{font-size:16px;color:#667085;font-weight:800;margin-top:10px}
+.bar{height:18px;border-radius:999px;overflow:hidden;display:flex;background:#edf1f6;margin:20px 0}
+.bar1{background:var(--purple)} .bar2{background:var(--cyan)}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{padding:16px 7px;border-top:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-size:15px;color:#667085} td{font-weight:700}
+tr:last-child td{font-weight:950}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.actions .btn{height:55px;font-size:17px}
+.note{font-size:15px;color:#667085;line-height:1.7;margin-top:16px}
+.history{margin-top:18px}
+.empty{color:#98a2b3;font-size:17px;padding:12px 0}
+.item{border:1px solid var(--line);background:#fff;border-radius:17px;padding:14px 16px;margin-top:10px}
+.itemTop{display:flex;justify-content:space-between;gap:10px;font-size:16px;font-weight:900}
+.itemSub{font-size:15px;color:#667085;margin-top:7px;line-height:1.55}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.hero h1{font-size:44px}}
+@media(max-width:600px){
+body{padding:11px}.hero{padding:22px 20px}.hero h1{font-size:37px}.hero p{font-size:17px}
+.card{padding:17px}.title{font-size:22px}.label{font-size:17px}.input{height:62px;font-size:21px}
+.triple,.summary,.resultCards{grid-template-columns:1fr}.two{grid-template-columns:1fr 1fr}
+.result .money{font-size:46px}.primary{min-width:auto;flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero">
+ <span class="badge">⚡ 엑셀 정산식 반영</span>
+ <h1>전기세 산정</h1>
+ <p>기본료는 미용실 60% · 학원 40%로 고정하고, 나머지 요금은 실제 계량기 사용량 비율로 자동 배분합니다.</p>
+</section>
+
+<section class="grid">
+ <div class="card">
+  <h2 class="title">① 청구 금액</h2>
+  <label class="label">전체 전기요금 <small>원</small></label>
+  <input id="totalBill" class="input" inputmode="numeric" placeholder="예: 99,690">
+  <label class="label">기본료 <small>원</small></label>
+  <input id="baseFee" class="input" inputmode="numeric" placeholder="예: 24,640">
+
+  <div class="hr"></div>
+  <h2 class="title">② 기본료 배분</h2>
+  <div class="fixedBox">
+   <div class="left">기본료 부담 비율</div>
+   <div class="right">미용실 60% · 학원 40%</div>
+  </div>
+  <div class="triple">
+   <div class="mini"><div class="k">미용실 기본료</div><div class="v" id="prevSalonBase">0원</div></div>
+   <div class="mini"><div class="k">학원 기본료</div><div class="v" id="prevAcademyBase">0원</div></div>
+   <div class="mini"><div class="k">기타요금</div><div class="v" id="prevOther">0원</div></div>
+  </div>
+
+  <div class="hr"></div>
+  <h2 class="title">③ 계량기 검침</h2>
+  <div class="meterTitle">미용실 미터</div>
+  <div class="two">
+   <div><input id="salonPrev" class="input" inputmode="numeric" placeholder="전달 검침값"><div class="hint">전달 검침값</div></div>
+   <div><input id="salonCurr" class="input" inputmode="numeric" placeholder="이번달 검침값"><div class="hint">이번달 검침값</div></div>
+  </div>
+  <div class="meterTitle">학원 미터</div>
+  <div class="two">
+   <div><input id="academyPrev" class="input" inputmode="numeric" placeholder="전달 검침값"><div class="hint">전달 검침값</div></div>
+   <div><input id="academyCurr" class="input" inputmode="numeric" placeholder="이번달 검침값"><div class="hint">이번달 검침값</div></div>
+  </div>
+
+  <div class="btnRow">
+   <button id="calcBtn" class="btn primary">정산 계산</button>
+   <button id="sampleBtn" class="btn soft">엑셀값 불러오기</button>
+   <button id="resetBtn" class="btn gray">초기화</button>
+  </div>
+  <div class="note">계산식: 전체요금 − 기본료 = 기타요금 → 기본료는 미용실 60%·학원 40%로 배분 → 기타요금은 두 계량기의 실제 사용량 비율로 배분합니다.</div>
+ </div>
+
+ <div class="card">
+  <h2 class="title">정산 결과</h2>
+  <div class="resultCards">
+   <div class="result p">
+    <div class="name">미용실 부담</div>
+    <div class="money"><span id="salonCard">0</span><small>원</small></div>
+    <div class="ratio" id="salonCardRatio">사용량 비율 0%</div>
+   </div>
+   <div class="result c">
+    <div class="name">학원 부담</div>
+    <div class="money"><span id="academyCard">0</span><small>원</small></div>
+    <div class="ratio" id="academyCardRatio">사용량 비율 0%</div>
+   </div>
+  </div>
+
+  <div class="bar"><div id="barSalon" class="bar1" style="width:50%"></div><div id="barAcademy" class="bar2" style="width:50%"></div></div>
+
+  <table>
+   <thead><tr><th>구분</th><th>미용실</th><th>학원</th></tr></thead>
+   <tbody>
+    <tr><td>이번달 사용량</td><td id="salonUse">0</td><td id="academyUse">0</td></tr>
+    <tr><td>사용량 비율</td><td id="salonRatio">0%</td><td id="academyRatio">0%</td></tr>
+    <tr><td>기본료 배분</td><td id="salonBase">0원</td><td id="academyBase">0원</td></tr>
+    <tr><td>기타요금 배분</td><td id="salonOther">0원</td><td id="academyOther">0원</td></tr>
+    <tr><td>최종 부담액</td><td id="salonFinal">0원</td><td id="academyFinal">0원</td></tr>
+   </tbody>
+  </table>
+
+  <div class="summary">
+   <div class="mini"><div class="k">전체요금</div><div class="v" id="sumTotal">0원</div></div>
+   <div class="mini"><div class="k">기본료</div><div class="v" id="sumBase">0원</div></div>
+   <div class="mini"><div class="k">기타요금</div><div class="v" id="sumOther">0원</div></div>
+  </div>
+
+  <div class="actions">
+   <button id="saveBtn" class="btn primary">정산내역 저장</button>
+   <button id="copyBtn" class="btn soft">결과 복사</button>
+  </div>
+ </div>
+</section>
+
+<section class="card history">
+ <h2 class="title">최근 정산내역</h2>
+ <div id="historyWrap"></div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fields=['totalBill','baseFee','salonPrev','salonCurr','academyPrev','academyCurr'];
+const n=v=>Number(String(v||'').replace(/[^\d.-]/g,''))||0;
+const f=v=>Math.round(Number(v)||0).toLocaleString('ko-KR');
+const w=v=>f(v)+'원';
+const p=v=>(Math.round(v*1000)/10).toFixed(1).replace('.0','')+'%';
+let latest=null;
+
+fields.forEach(id=>{
+ $(id).addEventListener('input',e=>{
+   const raw=e.target.value.replace(/[^\d]/g,'');
+   e.target.value=raw?Number(raw).toLocaleString('ko-KR'):'';
+   if(id==='totalBill'||id==='baseFee') preview();
+ });
+});
+
+function preview(){
+ const total=n($('totalBill').value), base=n($('baseFee').value);
+ const sb=Math.round(base*.60), ab=base-sb, other=Math.max(0,total-base);
+ $('prevSalonBase').textContent=w(sb); $('prevAcademyBase').textContent=w(ab); $('prevOther').textContent=w(other);
+}
+
+function calculate(show=true){
+ const total=n($('totalBill').value), base=n($('baseFee').value);
+ const sp=n($('salonPrev').value), sc=n($('salonCurr').value);
+ const ap=n($('academyPrev').value), ac=n($('academyCurr').value);
+ if(total<=0){if(show)alert('전체 전기요금을 입력해 주세요.');return false}
+ if(base<0||base>total){if(show)alert('기본료를 확인해 주세요.');return false}
+ if(sc<sp||ac<ap){if(show)alert('이번달 검침값은 전달 검침값보다 작을 수 없습니다.');return false}
+ const su=sc-sp, au=ac-ap, u=su+au;
+ if(u<=0){if(show)alert('계량기 사용량을 확인해 주세요.');return false}
+ const other=total-base, sr=su/u, ar=au/u;
+ const sb=Math.round(base*.60), ab=base-sb;
+ const so=Math.round(other*sr), ao=other-so;
+ const sf=sb+so, af=ab+ao;
+ latest={total,base,other,sp,sc,ap,ac,su,au,sr,ar,sb,ab,so,ao,sf,af,ts:Date.now()};
+ render(latest);
+ localStorage.setItem('electricCurrent',JSON.stringify({
+  totalBill:$('totalBill').value,baseFee:$('baseFee').value,salonPrev:$('salonPrev').value,salonCurr:$('salonCurr').value,
+  academyPrev:$('academyPrev').value,academyCurr:$('academyCurr').value
+ }));
+ if(show)alert('정산 계산이 완료되었습니다.');
+ return true;
+}
+
+function render(r){
+ $('salonCard').textContent=f(r.sf); $('academyCard').textContent=f(r.af);
+ $('salonCardRatio').textContent='사용량 비율 '+p(r.sr); $('academyCardRatio').textContent='사용량 비율 '+p(r.ar);
+ const total=r.sf+r.af||1; $('barSalon').style.width=(r.sf/total*100)+'%'; $('barAcademy').style.width=(r.af/total*100)+'%';
+ $('salonUse').textContent=f(r.su); $('academyUse').textContent=f(r.au);
+ $('salonRatio').textContent=p(r.sr); $('academyRatio').textContent=p(r.ar);
+ $('salonBase').textContent=w(r.sb); $('academyBase').textContent=w(r.ab);
+ $('salonOther').textContent=w(r.so); $('academyOther').textContent=w(r.ao);
+ $('salonFinal').textContent=w(r.sf); $('academyFinal').textContent=w(r.af);
+ $('sumTotal').textContent=w(r.total); $('sumBase').textContent=w(r.base); $('sumOther').textContent=w(r.other);
+ $('prevSalonBase').textContent=w(r.sb); $('prevAcademyBase').textContent=w(r.ab); $('prevOther').textContent=w(r.other);
+}
+
+function sample(){
+ $('totalBill').value='99,690'; $('baseFee').value='24,640';
+ $('salonPrev').value='101,919'; $('salonCurr').value='102,283';
+ $('academyPrev').value='8,105'; $('academyCurr').value='8,203';
+ preview(); calculate(false);
+}
+
+function resetAll(){
+ fields.forEach(id=>$(id).value=''); latest=null; localStorage.removeItem('electricCurrent');
+ render({sf:0,af:0,sr:0,ar:0,su:0,au:0,sb:0,ab:0,so:0,ao:0,total:0,base:0,other:0});
+}
+
+function saveHistory(){
+ if(!latest&&!calculate(false))return;
+ const h=JSON.parse(localStorage.getItem('electricHistory')||'[]');
+ h.unshift(latest); localStorage.setItem('electricHistory',JSON.stringify(h.slice(0,12))); drawHistory();
+ alert('정산내역을 저장했습니다.');
+}
+
+function drawHistory(){
+ const h=JSON.parse(localStorage.getItem('electricHistory')||'[]'), box=$('historyWrap');
+ if(!h.length){box.innerHTML='<div class="empty">저장된 정산내역이 없습니다.</div>';return}
+ box.innerHTML=h.map(x=>{
+  const d=new Date(x.ts); const ds=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  return `<div class="item"><div class="itemTop"><span>${ds}</span><span>미용실 ${w(x.sf)} · 학원 ${w(x.af)}</span></div><div class="itemSub">사용량 미용실 ${f(x.su)} / 학원 ${f(x.au)} · 기본료 60:40</div></div>`;
+ }).join('');
+}
+
+async function copyResult(){
+ if(!latest&&!calculate(false))return;
+ const t=`[전기세 정산]\n미용실 부담 ${w(latest.sf)}\n학원 부담 ${w(latest.af)}\n\n미용실 사용량 ${f(latest.su)} (${p(latest.sr)})\n학원 사용량 ${f(latest.au)} (${p(latest.ar)})\n기본료 미용실 60% / 학원 40%`;
+ try{await navigator.clipboard.writeText(t);alert('결과를 복사했습니다.')}catch(e){alert(t)}
+}
+
+function restore(){
+ try{
+  const c=JSON.parse(localStorage.getItem('electricCurrent')||'null'); if(!c)return;
+  fields.forEach(id=>{if(c[id])$(id).value=c[id]}); preview(); calculate(false);
+ }catch(e){}
+}
+
+$('calcBtn').onclick=()=>calculate(true);
+$('sampleBtn').onclick=sample;
+$('resetBtn').onclick=resetAll;
+$('saveBtn').onclick=saveHistory;
+$('copyBtn').onclick=copyResult;
+preview();restore();drawHistory();
+</script>
+</body>
+</html>
